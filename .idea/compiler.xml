@@ -3,4 +3,20 @@
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="21" />
   </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="texteditor.API" options="-Xlint:all,-serial" />
+      <module name="texteditor.API.main" options="-Xlint:all,-serial" />
+      <module name="texteditor.API.test" options="-Xlint:all,-serial" />
+      <module name="texteditor.DatePlugin" options="-Xlint:all,-serial" />
+      <module name="texteditor.DatePlugin.main" options="-Xlint:all,-serial" />
+      <module name="texteditor.DatePlugin.test" options="-Xlint:all,-serial" />
+      <module name="texteditor.FindPlugin" options="-Xlint:all,-serial" />
+      <module name="texteditor.FindPlugin.main" options="-Xlint:all,-serial" />
+      <module name="texteditor.FindPlugin.test" options="-Xlint:all,-serial" />
+      <module name="texteditor.app" options="-Xlint:all,-serial" />
+      <module name="texteditor.app.main" options="-Xlint:all,-serial" />
+      <module name="texteditor.app.test" options="-Xlint:all,-serial" />
+    </option>
+  </component>
 </project>

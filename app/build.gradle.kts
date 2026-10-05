@@ -39,7 +39,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "edu.curtin.JavaFXExample"
+    mainClass = "edu.curtin.Main"
 }
 
 pmd {
@@ -50,9 +50,9 @@ pmd {
     ruleSetFiles = files("saed-pmd-rules.xml")
 }
 
-//tasks.generateGrammarSource {
-//    arguments = arguments + listOf("-visitor", "-package", "edu.curtin.shortcuts") // check this again
-//}
+tasks.generateGrammarSource {
+    arguments = arguments + listOf("-visitor", "-package", "edu.curtin.shortcuts") // check this again
+}
 
 tasks.withType<JavaCompile> {
     options.compilerArgs.add("-Xlint:all,-serial")
