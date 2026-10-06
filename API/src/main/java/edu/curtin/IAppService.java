@@ -10,7 +10,11 @@ public interface IAppService
     public void registerFnKeyHandler(IFnKeyHandler fnKeyHandler);
     public String getFullText();
     public int getCaretPosition();
+
+    public void setCaretPosition(int position);
     public int[] getSelectionRange();
+    public void setSelectionRange(int start, int end);
     public Locale getLocale();
     public void overwriteMainText(String text);
+    public String getInput(String title, String headerText);
 }

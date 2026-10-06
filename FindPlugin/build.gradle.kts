@@ -32,3 +32,11 @@ dependencies {
 tasks.withType<JavaCompile> {
     options.compilerArgs.add("-Xlint:all,-serial")
 }
+
+tasks.withType<Jar> {
+    manifest {
+        attributes(
+            "Texteditor-Plugin-Main-Class" to "edu.curtin.PluginMain"
+        )
+    }
+}

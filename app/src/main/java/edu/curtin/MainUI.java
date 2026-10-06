@@ -244,9 +244,21 @@ public class MainUI implements IAppService
     }
 
     @Override
+    public void setCaretPosition(int position)
+    {
+
+    }
+
+    @Override
     public int[] getSelectionRange()
     {
         return new int[0];
+    }
+
+    @Override
+    public void setSelectionRange(int start, int end)
+    {
+        textArea.selectRange(start, end);
     }
 
     @Override
@@ -259,5 +271,19 @@ public class MainUI implements IAppService
     public void overwriteMainText(String text)
     {
         textArea.setText(text);
+    }
+
+    @Override
+    public String getInput(String title, String headerText)
+    {
+        // TextInputDialog is a subclass of Dialog that just presents a single text field.
+
+        var dialog = new TextInputDialog();
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+
+        // 'showAndWait()' opens the dialog and waits for the user to press the 'OK' or 'Cancel' button. It returns an Optional, which is a whole other discussion, but we can call 'orElse(null)' on that to get the actual string entered if the user pressed 'OK', or null if the user pressed 'Cancel'.
+
+        return dialog.showAndWait().orElse(null);
     }
 }

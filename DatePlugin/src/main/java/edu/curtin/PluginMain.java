@@ -34,12 +34,15 @@ public class PluginMain implements IPlugin, IButtonHandler
         DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale);
         String formattedDateTime = dateTime.format(formatter);
         String fullText = appService.getFullText();
-        System.out.println("full text: " + fullText);
+
         int caretPos = appService.getCaretPosition();
-        System.out.println("Caret pos: " + caretPos);
+
+        // inserting substring found here:
+        // https://www.geeksforgeeks.org/java/stringbuilder-class-in-java-with-examples/
         StringBuilder sb = new StringBuilder(fullText);
         sb.insert(caretPos, formattedDateTime);
         String result = sb.toString();
+        // end
         appService.overwriteMainText(result);
     }
 }
