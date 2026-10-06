@@ -28,6 +28,7 @@ public class MainUI implements IAppService
     private FileChooser fileChooser = new FileChooser();
     private Locale locale;
 
+    private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
 
     public MainUI(Stage stage, Locale locale) {
@@ -85,6 +86,13 @@ public class MainUI implements IAppService
             boolean ctrl = keyEvent.isControlDown();
             boolean shift = keyEvent.isShiftDown();
             boolean alt = keyEvent.isAltDown();
+            int keyCodeInt = key.getCode();
+
+            if (keyCodeInt >= 112 && keyCodeInt <= 123) {
+                for (IFnKeyHandler fnKeyHandler : fnKeyHandlers) {
+                    fnKeyHandler.fnKeyPressed(keyCodeInt);
+                }
+            }
 
             if(key == KeyCode.F1)
             {
@@ -131,19 +139,8 @@ public class MainUI implements IAppService
             } catch (IOException e)
             {
                 System.err.println(e.getMessage());
-            } catch (ClassNotFoundException e)
-            {
-                throw new RuntimeException(e);
-            } catch (InvocationTargetException e)
-            {
-                throw new RuntimeException(e);
-            } catch (InstantiationException e)
-            {
-                throw new RuntimeException(e);
-            } catch (IllegalAccessException e)
-            {
-                throw new RuntimeException(e);
-            } catch (NoSuchMethodException e)
+            } catch (ClassNotFoundException | InstantiationException | InvocationTargetException |
+                     IllegalAccessException | NoSuchMethodException e)
             {
                 throw new RuntimeException(e);
             }
@@ -228,7 +225,7 @@ public class MainUI implements IAppService
     @Override
     public void registerFnKeyHandler(IFnKeyHandler fnKeyHandler)
     {
-
+        fnKeyHandlers.add(fnKeyHandler);
     }
 
     @Override
