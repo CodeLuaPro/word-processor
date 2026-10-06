@@ -1,5 +1,7 @@
 package edu.curtin;
 
+import java.text.Normalizer;
+
 public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
 {
     private IAppService appService;
@@ -40,8 +42,12 @@ public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
             return;
         }
         String fullText = appService.getFullText();
+        String fullNormalizedText = Normalizer.normalize(fullText, Normalizer.Form.NFKD).toLowerCase();
+        String normalizedSearchTerm = Normalizer.normalize(searchTerm, Normalizer.Form.NFKD).toLowerCase();
+        System.out.println("Normalized search term: " + normalizedSearchTerm);
+        System.out.println("Normalized text: " + fullNormalizedText);
         int caretPos = appService.getCaretPosition();
-        int startIndex = fullText.indexOf(searchTerm);
+        int startIndex = fullNormalizedText.indexOf(normalizedSearchTerm);
         if (startIndex >= caretPos)
         {
             int endIndex = startIndex + searchTerm.length();
