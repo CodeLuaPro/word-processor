@@ -15,7 +15,7 @@ public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
     @Override
     public void fnKeyPressed(int keyCode)
     {
-        if (keyCode == 114) {
+        if (keyCode == 114) { //F3
             setSelection();
         }
     }

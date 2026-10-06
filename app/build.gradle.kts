@@ -28,6 +28,8 @@ dependencies {
     antlr("org.antlr:antlr4:4.13.1")
     implementation("org.antlr:antlr4-runtime:4.13.1")
     implementation(project(":API"))
+    implementation("org.graalvm.polyglot:polyglot:23.1.2") // Needed regardless
+    implementation("org.graalvm.polyglot:python:23.1.2")   // For Python only
 }
 
 // Apply a specific Java toolchain to ease working on different environments.

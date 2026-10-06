@@ -1,5 +1,6 @@
 package edu.curtin;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
@@ -14,10 +15,13 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.jar.JarFile;
+import org.graalvm.polyglot.Context;
 
 public class MainUI implements IAppService
 {
@@ -27,6 +31,10 @@ public class MainUI implements IAppService
     private Stage stage;
     private FileChooser fileChooser = new FileChooser();
     private Locale locale;
+
+    private Context context;
+
+    private List<Context> scriptContexts = new ArrayList<>();
 
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
@@ -46,7 +54,8 @@ public class MainUI implements IAppService
         Button btn2 = new Button("Button2");
         Button btn3 = new Button("Button3");
         Button load_plugin_btn = new Button("Load plugin");
-        toolBar = new ToolBar(btn1, btn2, btn3, load_plugin_btn);
+        Button load_script_btn = new Button("Load script");
+        toolBar = new ToolBar(btn1, btn2, btn3, load_plugin_btn, load_script_btn);
 
         // Subtle user experience tweaks
         toolBar.setFocusTraversable(false);
@@ -66,6 +75,7 @@ public class MainUI implements IAppService
         btn2.setOnAction(event -> showDialog2());
         btn3.setOnAction(event -> toolBar.getItems().add(new Button("ButtonN")));
         load_plugin_btn.setOnAction(event -> showChoosePlugin());
+        load_script_btn.setOnAction(event -> showChooseScript());
 
         // TextArea event handlers & caret positioning.
         textArea.textProperty().addListener((object, oldValue, newValue) ->
@@ -117,12 +127,31 @@ public class MainUI implements IAppService
         stage.show();
     }
 
+    private void showChooseScript()
+    {
+        fileChooser.setTitle("Choose script");
+        File f = fileChooser.showOpenDialog(stage);
+        if (f != null)
+        {
+            try
+            {
+                String content = Files.readString(Paths.get(f.toURI()));
+                Context context = Context.newBuilder("python").allowAllAccess(true).build();
+                scriptContexts.add(context);
+                context.eval("python", content);
+
+            } catch (IOException e)
+            {
+                System.err.println(e);
+            }
+        }
+    }
+
     private void showChoosePlugin()
     {
         fileChooser.setTitle("Choose plugin");
         File f = fileChooser.showOpenDialog(stage);
         if (f != null) {
-            //String filename = f.getName();
             try
             {
                 String pluginClassName = new JarFile(f)
