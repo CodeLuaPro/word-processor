@@ -6,10 +6,18 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.jar.JarFile;
 
 public class MainUI implements IAppService
 {
@@ -17,11 +25,14 @@ public class MainUI implements IAppService
     private TextArea textArea = new TextArea();
     ToolBar toolBar = new ToolBar();
     private Stage stage;
+    private FileChooser fileChooser = new FileChooser();
+    private Locale locale;
 
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
 
-    public MainUI(Stage stage) {
+    public MainUI(Stage stage, Locale locale) {
         this.stage = stage;
+        this.locale = locale;
     }
 
     public void display() {
@@ -33,7 +44,8 @@ public class MainUI implements IAppService
         Button btn1 = new Button("Button1");
         Button btn2 = new Button("Button2");
         Button btn3 = new Button("Button3");
-        toolBar = new ToolBar(btn1, btn2, btn3);
+        Button load_plugin_btn = new Button("Load plugin");
+        toolBar = new ToolBar(btn1, btn2, btn3, load_plugin_btn);
 
         // Subtle user experience tweaks
         toolBar.setFocusTraversable(false);
@@ -52,6 +64,7 @@ public class MainUI implements IAppService
         btn1.setOnAction(event -> showDialog1());
         btn2.setOnAction(event -> showDialog2());
         btn3.setOnAction(event -> toolBar.getItems().add(new Button("ButtonN")));
+        load_plugin_btn.setOnAction(event -> showChoosePlugin());
 
         // TextArea event handlers & caret positioning.
         textArea.textProperty().addListener((object, oldValue, newValue) ->
@@ -94,6 +107,47 @@ public class MainUI implements IAppService
         stage.setScene(scene);
         stage.sizeToScene();
         stage.show();
+    }
+
+    private void showChoosePlugin()
+    {
+        fileChooser.setTitle("Choose plugin");
+        File f = fileChooser.showOpenDialog(stage);
+        if (f != null) {
+            //String filename = f.getName();
+            try
+            {
+                String pluginClassName = new JarFile(f)
+                        .getManifest()
+                        .getMainAttributes()
+                        .getValue("Texteditor-Plugin-Main-Class");
+
+                ClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()},
+                        Main.class.getClassLoader());
+                Class<?> cls = Class.forName(pluginClassName, true, classLoader);
+
+                IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
+                plugin.start(this);
+            } catch (IOException e)
+            {
+                System.err.println(e.getMessage());
+            } catch (ClassNotFoundException e)
+            {
+                throw new RuntimeException(e);
+            } catch (InvocationTargetException e)
+            {
+                throw new RuntimeException(e);
+            } catch (InstantiationException e)
+            {
+                throw new RuntimeException(e);
+            } catch (IllegalAccessException e)
+            {
+                throw new RuntimeException(e);
+            } catch (NoSuchMethodException e)
+            {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     private void showDialog1()
@@ -180,18 +234,30 @@ public class MainUI implements IAppService
     @Override
     public String getFullText()
     {
-        return "";
+        return textArea.getText();
     }
 
     @Override
     public int getCaretPosition()
     {
-        return 0;
+        return textArea.getCaretPosition();
     }
 
     @Override
     public int[] getSelectionRange()
     {
         return new int[0];
+    }
+
+    @Override
+    public Locale getLocale()
+    {
+        return locale;
+    }
+
+    @Override
+    public void overwriteMainText(String text)
+    {
+        textArea.setText(text);
     }
 }
