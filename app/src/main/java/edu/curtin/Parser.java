@@ -42,7 +42,6 @@ public class Parser
             //https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCombination.html
             String sequence = toString(shortcutContext.sequence);
             KeyCombination keyCombination = KeyCombination.valueOf(sequence);
-
             //end
 
             String operation = toString(shortcutContext.operation);
@@ -52,8 +51,6 @@ public class Parser
 
 
             String positionText =  toString(shortcutContext.position).toLowerCase();
-            int position = 0;
-            System.out.println("position text: " + positionText);
             if (!positionText.equals("at start of line") && !positionText.equals("at caret")) {
                 throw new IllegalArgumentException("Illegal position text: " + positionText);
             }

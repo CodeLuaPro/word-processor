@@ -54,4 +54,12 @@ public class Shortcut
     {
         this.positionText = positionText;
     }
+
+    protected int getRequiredPosition() {
+         return switch (positionText) {
+            case "at start of line" -> appService.getStartOfCurLine();
+            case "at caret" -> appService.getCaretPosition();
+            default -> throw new IllegalStateException("Incorrect operation");
+        };
+    }
 }

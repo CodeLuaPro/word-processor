@@ -243,7 +243,7 @@ public class MainUI implements IAppService
     @Override
     public void setCaretPosition(int position)
     {
-
+        textArea.positionCaret(position);
     }
 
     @Override
