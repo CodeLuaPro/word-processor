@@ -26,6 +26,8 @@ import org.graalvm.polyglot.Context;
 public class MainUI implements IAppService
 {
     public final int FONT_SIZE = 20;
+    public final String DSL_FILE = "keymap.txt";
+
     private TextArea textArea = new TextArea();
     ToolBar toolBar = new ToolBar();
     private Stage stage;
@@ -33,6 +35,8 @@ public class MainUI implements IAppService
     private Locale locale;
 
     private LoadSaveUI loadSaveUI;
+
+    private Parser parser;
 
     private List<ITextHandler> textHandlers = new ArrayList<>();
 
@@ -43,12 +47,17 @@ public class MainUI implements IAppService
         this.stage = stage;
         this.locale = locale;
         loadSaveUI = new LoadSaveUI(stage);
+
     }
 
     public void display() {
         stage.setTitle("Text Editor");
         stage.setMinWidth(800);
         stage.setMinHeight(600);
+
+        parser = new Parser(this);
+        parser.parse(DSL_FILE);
+        parser.printInfo();
 
         // Create toolbar
         Button btn1 = new Button("Button1");
@@ -100,7 +109,7 @@ public class MainUI implements IAppService
             boolean alt = keyEvent.isAltDown();
             int keyCodeInt = key.getCode();
 
-            if (keyCodeInt >= 112 && keyCodeInt <= 123) {
+            if (keyCodeInt >= 112 && keyCodeInt <= 123) { // all F keys
                 for (IFnKeyHandler fnKeyHandler : fnKeyHandlers) {
                     fnKeyHandler.fnKeyPressed(keyCodeInt);
                 }
@@ -220,6 +229,21 @@ public class MainUI implements IAppService
     public int getCaretPosition()
     {
         return textArea.getCaretPosition();
+    }
+
+    @Override
+    public int getStartOfCurLine() // Test this function
+    {
+        String text = textArea.getText();
+        int index = 0;
+        int prevIndex = 0;
+        while ((index = text.indexOf("\n", index)) != -1) {
+            if (index > getCaretPosition()) {
+                return prevIndex;
+            }
+            prevIndex = index;
+        }
+        return prevIndex;
     }
 
     @Override

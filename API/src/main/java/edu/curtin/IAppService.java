@@ -10,6 +10,7 @@ public interface IAppService
     public void registerFnKeyHandler(IFnKeyHandler fnKeyHandler);
     public String getFullText();
     public int getCaretPosition();
+    public int getStartOfCurLine();
 
     public void setCaretPosition(int position);
     public int[] getSelectionRange();

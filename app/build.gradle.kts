@@ -53,7 +53,10 @@ pmd {
 }
 
 tasks.generateGrammarSource {
-    arguments = arguments + listOf("-visitor", "-package", "edu.curtin.shortcuts") // check this again
+    arguments = arguments + listOf(
+        "-visitor",
+        "-package", "edu.curtin.shortcuts"
+    )
 }
 
 tasks.withType<JavaCompile> {
