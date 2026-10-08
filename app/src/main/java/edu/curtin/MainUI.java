@@ -214,12 +214,6 @@ public class MainUI implements IAppService
     }
 
     @Override
-    public void registerShortcutHandler(IShortcutHandler shortcutHandler)
-    {
-
-    }
-
-    @Override
     public void registerFnKeyHandler(IFnKeyHandler fnKeyHandler)
     {
         fnKeyHandlers.add(fnKeyHandler);
