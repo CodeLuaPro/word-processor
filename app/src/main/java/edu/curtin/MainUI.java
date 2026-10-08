@@ -32,7 +32,7 @@ public class MainUI implements IAppService
     private FileChooser fileChooser = new FileChooser();
     private Locale locale;
 
-    private Context context;
+    private LoadSaveUI loadSaveUI;
 
     private List<ITextHandler> textHandlers = new ArrayList<>();
 
@@ -42,6 +42,7 @@ public class MainUI implements IAppService
     public MainUI(Stage stage, Locale locale) {
         this.stage = stage;
         this.locale = locale;
+        loadSaveUI = new LoadSaveUI(stage);
     }
 
     public void display() {
@@ -74,8 +75,8 @@ public class MainUI implements IAppService
         btn1.setOnAction(event -> showDialog1());
         btn2.setOnAction(event -> showDialog2());
         btn3.setOnAction(event -> toolBar.getItems().add(new Button("ButtonN")));
-        load_plugin_btn.setOnAction(event -> showChoosePlugin());
-        load_script_btn.setOnAction(event -> showChooseScript());
+        load_plugin_btn.setOnAction(event -> loadSaveUI.showChoosePlugin(this));
+        load_script_btn.setOnAction(event -> loadSaveUI.showChooseScript(this));
 
         // TextArea event handlers & caret positioning.
         textArea.textProperty().addListener((object, oldValue, newValue) ->
@@ -126,54 +127,6 @@ public class MainUI implements IAppService
         stage.setScene(scene);
         stage.sizeToScene();
         stage.show();
-    }
-
-    private void showChooseScript()
-    {
-        fileChooser.setTitle("Choose script");
-        File f = fileChooser.showOpenDialog(stage);
-        if (f != null)
-        {
-            try
-            {
-                String content = Files.readString(Paths.get(f.toURI()));
-                Context context = Context.newBuilder("python").allowAllAccess(true).build();
-                context.getBindings("python").putMember("appService", this);
-                context.eval("python", content);
-            } catch (IOException e)
-            {
-                System.err.println(e);
-            }
-        }
-    }
-
-    private void showChoosePlugin()
-    {
-        fileChooser.setTitle("Choose plugin");
-        File f = fileChooser.showOpenDialog(stage);
-        if (f != null) {
-            try
-            {
-                String pluginClassName = new JarFile(f)
-                        .getManifest()
-                        .getMainAttributes()
-                        .getValue("Texteditor-Plugin-Main-Class");
-
-                ClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()},
-                        Main.class.getClassLoader());
-                Class<?> cls = Class.forName(pluginClassName, true, classLoader);
-
-                IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
-                plugin.start(this);
-            } catch (IOException e)
-            {
-                System.err.println(e.getMessage());
-            } catch (ClassNotFoundException | InstantiationException | InvocationTargetException |
-                     IllegalAccessException | NoSuchMethodException e)
-            {
-                throw new RuntimeException(e);
-            }
-        }
     }
 
     private void showDialog1()
