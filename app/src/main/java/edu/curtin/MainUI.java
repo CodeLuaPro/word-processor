@@ -34,7 +34,7 @@ public class MainUI implements IAppService
 
     private Context context;
 
-    private List<Context> scriptContexts = new ArrayList<>();
+    private List<ITextHandler> textHandlers = new ArrayList<>();
 
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
@@ -80,8 +80,9 @@ public class MainUI implements IAppService
         // TextArea event handlers & caret positioning.
         textArea.textProperty().addListener((object, oldValue, newValue) ->
         {
-            System.out.println("caret position is " + textArea.getCaretPosition() +
-                    "; text is\n---\n" + newValue + "\n---\n");
+                for (ITextHandler textHandler : textHandlers) {
+                    textHandler.textChanged(newValue);
+                }
         });
 
         textArea.setText("This is some\ndemonstration text\nTry pressing F1, ctrl+b, ctrl+shift+b or alt+b.");
@@ -137,9 +138,8 @@ public class MainUI implements IAppService
             {
                 String content = Files.readString(Paths.get(f.toURI()));
                 Context context = Context.newBuilder("python").allowAllAccess(true).build();
-                scriptContexts.add(context);
+                context.getBindings("python").putMember("appService", this);
                 context.eval("python", content);
-
             } catch (IOException e)
             {
                 System.err.println(e);
@@ -248,7 +248,7 @@ public class MainUI implements IAppService
     @Override
     public void registerTextHandler(ITextHandler textHandler)
     {
-
+        textHandlers.add(textHandler);
     }
 
     @Override
