@@ -32,7 +32,7 @@ public class MainUI implements IAppService
 
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
-    private List<IShortcutHandler> shortcutHandlers;
+    private List<IShortcutHandler> shortcutHandlers = new ArrayList<>();
 
     public MainUI(Stage stage, Locale locale) {
         this.stage = stage;
