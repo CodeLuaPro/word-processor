@@ -60,7 +60,7 @@ public class Parser
             {
                 case "insert" -> new InsertShortcut(appService);
                 case "delete" -> new DeleteShortcut(appService);
-                default -> throw new IllegalStateException("Incorrect operation");
+                default -> throw new IllegalStateException("Incorrect operation detected. Please check your keymap.txt file");
             };
 
             shortcut.setText(text);

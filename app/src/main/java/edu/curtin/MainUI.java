@@ -47,7 +47,13 @@ public class MainUI implements IAppService
         stage.setMinHeight(600);
 
         parser = new Parser(this);
-        parser.parse(DSL_FILE);
+        try {
+            parser.parse(DSL_FILE);
+        }
+        catch (Exception e) {
+            System.err.println("There has been an error parsing keymap.txt. Please check the file grammar.");
+        }
+
         shortcutHandlers = parser.getShortcutList();
 
         // Create toolbar

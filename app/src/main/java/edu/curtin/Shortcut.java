@@ -59,7 +59,7 @@ public class Shortcut
          return switch (positionText) {
             case "at start of line" -> appService.getStartOfCurLine();
             case "at caret" -> appService.getCaretPosition();
-            default -> throw new IllegalStateException("Incorrect operation");
+            default -> throw new IllegalStateException("Incorrect position detected. Please check your keymap.txt file");
         };
     }
 }
