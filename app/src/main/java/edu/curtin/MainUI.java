@@ -1,6 +1,5 @@
 package edu.curtin;
 
-import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
@@ -10,18 +9,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.net.URL;
-import java.net.URLClassLoader;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.jar.JarFile;
-import org.graalvm.polyglot.Context;
 
 public class MainUI implements IAppService
 {
@@ -42,6 +32,7 @@ public class MainUI implements IAppService
 
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
+    //private List<IShortcutHandler> shortcutHandlers = new ArrayList<>();
 
     public MainUI(Stage stage, Locale locale) {
         this.stage = stage;
@@ -57,7 +48,6 @@ public class MainUI implements IAppService
 
         parser = new Parser(this);
         parser.parse(DSL_FILE);
-        parser.printInfo();
 
         // Create toolbar
         Button btn1 = new Button("Button1");
@@ -113,6 +103,16 @@ public class MainUI implements IAppService
                 for (IFnKeyHandler fnKeyHandler : fnKeyHandlers) {
                     fnKeyHandler.fnKeyPressed(keyCodeInt);
                 }
+            }
+
+            if (ctrl || shift || alt) {
+//                for (IShortcutHandler shortcut : shortcutHandlers) {
+//                    // looked up the "match" method here
+//                    // https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCodeCombination.html
+//                    if (shortcut.getKeyCombination().match(keyEvent)) {
+//                        System.out.println("event matched!");
+//                    }
+//                }
             }
 
             if(key == KeyCode.F1)
@@ -211,6 +211,12 @@ public class MainUI implements IAppService
     public void registerTextHandler(ITextHandler textHandler)
     {
         textHandlers.add(textHandler);
+    }
+
+    @Override
+    public void registerShortcutHandler(IShortcutHandler shortcutHandler)
+    {
+
     }
 
     @Override

@@ -72,6 +72,11 @@ public class Parser
         }
     }
 
+    public List<Shortcut> getShortcutList()
+    {
+        return  shortcutList;
+    }
+
     public void printInfo() {
         for (Shortcut shortcut : shortcutList) {
             System.out.println(shortcut.getKeyCombination());
