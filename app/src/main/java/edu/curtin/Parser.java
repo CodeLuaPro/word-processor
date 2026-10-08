@@ -2,7 +2,6 @@ package edu.curtin;
 
 import edu.curtin.shortcuts.ShortcutsGrammarLexer;
 import edu.curtin.shortcuts.ShortcutsGrammarParser;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -17,7 +16,7 @@ import java.util.List;
 
 public class Parser
 {
-    private List<Shortcut> shortcutList = new ArrayList<>();
+    private List<IShortcutHandler> shortcutList = new ArrayList<>();
     private IAppService appService;
 
     public Parser(IAppService appService) {
@@ -38,52 +37,47 @@ public class Parser
         ShortcutsGrammarParser.Shortcut_listContext shortcutsListContext = parser.shortcut_list();
 
         for (ShortcutsGrammarParser.ShortcutContext shortcutContext : shortcutsListContext.shortcut()) {
-            Shortcut shortcut = new Shortcut();
+            Shortcut shortcut;
 
             //https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCombination.html
             String sequence = toString(shortcutContext.sequence);
             KeyCombination keyCombination = KeyCombination.valueOf(sequence);
-            shortcut.setKeyCombination(keyCombination);
+
             //end
 
             String operation = toString(shortcutContext.operation);
-            shortcut.setOperation(operation);
+
 
             String text = unquote(shortcutContext.string);
-            shortcut.setText(text);
+
 
             String positionText =  toString(shortcutContext.position).toLowerCase();
             int position = 0;
-
-            switch (positionText) {
-                case "at caret":
-                    position = appService.getCaretPosition();
-                    break;
-                case "at start of line":
-                    position = appService.getStartOfCurLine();
-                    break;
-                default:
-                    break;
+            System.out.println("position text: " + positionText);
+            if (!positionText.equals("at start of line") && !positionText.equals("at caret")) {
+                throw new IllegalArgumentException("Illegal position text: " + positionText);
             }
 
-            shortcut.setPosition(position);
-            shortcutList.add(shortcut);
+
+            shortcut = switch (operation)
+            {
+                case "insert" -> new InsertShortcut(appService);
+                case "delete" -> new DeleteShortcut(appService);
+                default -> throw new IllegalStateException("Incorrect operation");
+            };
+
+            shortcut.setText(text);
+            shortcut.setOperation(operation);
+            shortcut.setKeyCombination(keyCombination);
+            shortcut.setPositionText(positionText);
+            shortcutList.add((IShortcutHandler)shortcut);
 
         }
     }
 
-    public List<Shortcut> getShortcutList()
+    public List<IShortcutHandler> getShortcutList()
     {
         return  shortcutList;
-    }
-
-    public void printInfo() {
-        for (Shortcut shortcut : shortcutList) {
-            System.out.println(shortcut.getKeyCombination());
-            System.out.println(shortcut.getOperation());
-            System.out.println(shortcut.getText());
-            System.out.println(shortcut.getPosition());
-        }
     }
 
     private static String unquote(Token t)

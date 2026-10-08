@@ -32,7 +32,7 @@ public class MainUI implements IAppService
 
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
-    //private List<IShortcutHandler> shortcutHandlers = new ArrayList<>();
+    private List<IShortcutHandler> shortcutHandlers;
 
     public MainUI(Stage stage, Locale locale) {
         this.stage = stage;
@@ -48,6 +48,7 @@ public class MainUI implements IAppService
 
         parser = new Parser(this);
         parser.parse(DSL_FILE);
+        shortcutHandlers = parser.getShortcutList();
 
         // Create toolbar
         Button btn1 = new Button("Button1");
@@ -106,13 +107,13 @@ public class MainUI implements IAppService
             }
 
             if (ctrl || shift || alt) {
-//                for (IShortcutHandler shortcut : shortcutHandlers) {
-//                    // looked up the "match" method here
-//                    // https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCodeCombination.html
-//                    if (shortcut.getKeyCombination().match(keyEvent)) {
-//                        System.out.println("event matched!");
-//                    }
-//                }
+                for (IShortcutHandler shortcut : shortcutHandlers) {
+                    // looked up the "match" method here
+                    // https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCodeCombination.html
+                    if (shortcut.getKeyCombination().match(keyEvent)) {
+                        shortcut.makeChanges();
+                    }
+                }
             }
 
             if(key == KeyCode.F1)
@@ -235,15 +236,8 @@ public class MainUI implements IAppService
     public int getStartOfCurLine() // Test this function
     {
         String text = textArea.getText();
-        int index = 0;
-        int prevIndex = 0;
-        while ((index = text.indexOf("\n", index)) != -1) {
-            if (index > getCaretPosition()) {
-                return prevIndex;
-            }
-            prevIndex = index;
-        }
-        return prevIndex;
+        int caretPos =  textArea.getCaretPosition();
+        return text.lastIndexOf("\n", caretPos-1)+1;
     }
 
     @Override

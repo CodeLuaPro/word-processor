@@ -2,15 +2,18 @@ package edu.curtin;
 
 import javafx.scene.input.KeyCombination;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Shortcut
 {
-    private KeyCombination keyCombination;
-    private int position;
-    private String text;
-    private String operation;
+    protected KeyCombination keyCombination;
+    protected String positionText;
+    protected String text;
+    protected String operation;
+    protected IAppService appService;
+
+
+    public Shortcut(IAppService appService) {
+        this.appService = appService;
+    }
 
     public KeyCombination getKeyCombination()
     {
@@ -42,13 +45,13 @@ public class Shortcut
         this.text = text;
     }
 
-    public int getPosition()
+    public String getPositionText()
     {
-        return position;
+        return positionText;
     }
 
-    public void setPosition(int position)
+    public void setPositionText(String positionText)
     {
-        this.position = position;
+        this.positionText = positionText;
     }
 }
