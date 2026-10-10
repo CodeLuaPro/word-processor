@@ -23,12 +23,10 @@ public class Parser
     private List<IShortcutHandler> shortcutList = new ArrayList<>();
     private IAppService appService;
     private ResourceBundle bundle;
-    private Stage stage;
 
-    public Parser(IAppService appService, ResourceBundle bundle, Stage stage) {
+    public Parser(IAppService appService, ResourceBundle bundle) {
         this.appService = appService;
         this.bundle = bundle;
-        this.stage = stage;
     }
 
     public void parse(String filename) {

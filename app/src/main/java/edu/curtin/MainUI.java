@@ -47,7 +47,7 @@ public class MainUI implements IAppService
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
-        Parser parser = new Parser(this, bundle, stage);
+        Parser parser = new Parser(this, bundle);
         parser.parse(DSL_FILE);
 
         shortcutHandlers = parser.getShortcutList();
