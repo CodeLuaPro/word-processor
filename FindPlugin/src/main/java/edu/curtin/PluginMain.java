@@ -39,8 +39,6 @@ public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
         String fullText = appService.getFullText();
         String fullNormalizedText = Normalizer.normalize(fullText, Normalizer.Form.NFKD).toLowerCase();
         String normalizedSearchTerm = Normalizer.normalize(searchTerm, Normalizer.Form.NFKD).toLowerCase();
-        System.out.println("Normalized search term: " + normalizedSearchTerm);
-        System.out.println("Normalized text: " + fullNormalizedText);
         int caretPos = appService.getCaretPosition();
         int startIndex = fullNormalizedText.indexOf(normalizedSearchTerm);
         if (startIndex >= caretPos)

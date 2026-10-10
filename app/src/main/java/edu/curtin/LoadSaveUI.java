@@ -132,22 +132,19 @@ public class LoadSaveUI
         File f = fileChooser.showOpenDialog(stage);
 
         if (f != null) {
-            try
+            try (URLClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()},
+                    Main.class.getClassLoader());)
             {
                 String pluginClassName = new JarFile(f)
                         .getManifest()
                         .getMainAttributes()
                         .getValue("Texteditor-Plugin-Main-Class");
 
-                //Ignoring this PMD check because I close the class loader later in this function
-                URLClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()}, //NOPMD
-                        Main.class.getClassLoader());
 
                 Class<?> cls = Class.forName(pluginClassName, true, classLoader);
 
                 IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
                 plugin.start(appService);
-                classLoader.close();
             } catch (IOException | ClassNotFoundException | InstantiationException | InvocationTargetException |
                      IllegalAccessException | NoSuchMethodException | MissingResourceException e)
             {
