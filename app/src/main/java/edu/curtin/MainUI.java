@@ -8,7 +8,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.graalvm.polyglot.Context;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,18 +18,15 @@ import java.util.ResourceBundle;
 
 public class MainUI implements IAppService
 {
-    public final int FONT_SIZE = 20;
-    public final String DSL_FILE = "keymap.txt";
+    public static final int FONT_SIZE = 20;
+    public static final String DSL_FILE = "keymap.txt";
 
     private TextArea textArea = new TextArea();
-    ToolBar toolBar = new ToolBar();
+    private ToolBar toolBar = new ToolBar();
     private Stage stage;
-    private FileChooser fileChooser = new FileChooser();
     private Locale locale;
 
     private LoadSaveUI loadSaveUI;
-
-    private Parser parser;
 
     private List<ITextHandler> textHandlers = new ArrayList<>();
 
@@ -48,22 +47,17 @@ public class MainUI implements IAppService
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
-        parser = new Parser(this, bundle);
-        try {
-            parser.parse(DSL_FILE);
-        }
-        catch (Exception e) {
-            System.err.println(bundle.getString("parser_error_grammar"));
-        }
+        Parser parser = new Parser(this, bundle);
+        parser.parse(DSL_FILE);
 
         shortcutHandlers = parser.getShortcutList();
 
         // Create toolbar
-        Button save_btn = new Button(bundle.getString("save_btn"));
-        Button load_btn = new Button(bundle.getString("load_btn"));
-        Button load_plugin_btn = new Button(bundle.getString("load_plugin_btn"));
-        Button load_script_btn = new Button(bundle.getString("load_script_btn"));
-        toolBar = new ToolBar(save_btn, load_btn, load_plugin_btn, load_script_btn);
+        Button saveBtn = new Button(bundle.getString("save_btn"));
+        Button loadBtn = new Button(bundle.getString("load_btn"));
+        Button loadPluginBtn = new Button(bundle.getString("load_plugin_btn"));
+        Button loadScriptBtn = new Button(bundle.getString("load_script_btn"));
+        toolBar = new ToolBar(saveBtn, loadBtn, loadPluginBtn, loadScriptBtn);
 
         // Subtle user experience tweaks
         toolBar.setFocusTraversable(false);
@@ -79,10 +73,10 @@ public class MainUI implements IAppService
         Scene scene = new Scene(mainBox);
 
         // Button event handlers.
-        save_btn.setOnAction(event -> loadSaveUI.saveText(this));
-        load_btn.setOnAction(event -> loadSaveUI.loadText(this));
-        load_plugin_btn.setOnAction(event -> loadSaveUI.showChoosePlugin(this));
-        load_script_btn.setOnAction(event -> loadSaveUI.showChooseScript(this));
+        saveBtn.setOnAction(event -> loadSaveUI.saveText(this));
+        loadBtn.setOnAction(event -> loadSaveUI.loadText(this));
+        loadPluginBtn.setOnAction(event -> loadSaveUI.showChoosePlugin(this));
+        loadScriptBtn.setOnAction(event -> loadSaveUI.showChooseScript(this));
 
         // TextArea event handlers & caret positioning.
         textArea.textProperty().addListener((object, oldValue, newValue) ->
@@ -143,61 +137,6 @@ public class MainUI implements IAppService
         stage.setScene(scene);
         stage.sizeToScene();
         stage.show();
-    }
-
-    private void showDialog1()
-    {
-        // TextInputDialog is a subclass of Dialog that just presents a single text field.
-
-        var dialog = new TextInputDialog();
-        dialog.setTitle("Text entry dialog box");
-        dialog.setHeaderText("Enter text");
-
-        // 'showAndWait()' opens the dialog and waits for the user to press the 'OK' or 'Cancel' button. It returns an Optional, which is a whole other discussion, but we can call 'orElse(null)' on that to get the actual string entered if the user pressed 'OK', or null if the user pressed 'Cancel'.
-
-        var inputStr = dialog.showAndWait().orElse(null);
-        if(inputStr != null)
-        {
-            // Alert is another specialised dialog just for displaying a quick message.
-            new Alert(
-                    Alert.AlertType.INFORMATION,
-                    "You entered '" + inputStr + "'",
-                    ButtonType.OK).showAndWait();
-        }
-    }
-
-    private void showDialog2()
-    {
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("List of things");
-        dialog.setHeaderText("Here's a list of things");
-
-        Button addBtn = new Button("Add...");
-        Button removeBtn = new Button("Remove...");  // You don't need to remove anything; it just looks nice in the demo!
-        ToolBar toolBar = new ToolBar(addBtn, removeBtn);
-
-        addBtn.setOnAction(event ->
-                new Alert(Alert.AlertType.INFORMATION, "You pressed 'Add'.", ButtonType.OK).showAndWait());
-        removeBtn.setOnAction(event ->
-                new Alert(Alert.AlertType.INFORMATION, "You pressed 'Remove'.", ButtonType.OK).showAndWait());
-
-        // 'ObservableList' is a list that's also an Observer Pattern subject, while 'ListView'
-        // shows the list contents on-screen, and registers itself as an observer, so it knows
-        // when the list changes.
-        ObservableList<String> listModel = FXCollections.observableArrayList();
-        ListView<String> listView = new ListView<>(listModel);
-        for(int i = 0; i < 100; i++)
-        {
-            listModel.add("Item " + i);
-        }
-
-        BorderPane box = new BorderPane();
-        box.setTop(toolBar);
-        box.setCenter(new ScrollPane(listView));
-
-        dialog.getDialogPane().setContent(box);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);
-        dialog.showAndWait();
     }
 
     @Override
@@ -288,5 +227,9 @@ public class MainUI implements IAppService
         // 'showAndWait()' opens the dialog and waits for the user to press the 'OK' or 'Cancel' button. It returns an Optional, which is a whole other discussion, but we can call 'orElse(null)' on that to get the actual string entered if the user pressed 'OK', or null if the user pressed 'Cancel'.
 
         return dialog.showAndWait().orElse(null);
+    }
+
+    public void cleanup() {
+        loadSaveUI.closeContexts();
     }
 }

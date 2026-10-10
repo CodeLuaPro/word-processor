@@ -21,12 +21,6 @@ public class PluginMain implements IPlugin, IButtonHandler
     }
 
     @Override
-    public void getString(String text)
-    {
-
-    }
-
-    @Override
     public void buttonClicked()
     {
         Locale locale = appService.getLocale();

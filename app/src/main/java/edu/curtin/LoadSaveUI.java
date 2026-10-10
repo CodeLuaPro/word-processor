@@ -16,15 +16,18 @@ import java.net.URLClassLoader;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.jar.JarFile;
 
 public class LoadSaveUI
 {
-    FileChooser fileChooser = new FileChooser();
+    private FileChooser fileChooser = new FileChooser();
     private Stage stage;
     private ResourceBundle bundle;
     private Dialog<String> encodingDialog;
+    private List<Context> contexts =  new ArrayList<>();
 
     public LoadSaveUI(Stage stage, ResourceBundle bundle) {
         this.stage = stage;
@@ -113,9 +116,11 @@ public class LoadSaveUI
             try
             {
                 String content = Files.readString(Paths.get(f.toURI()));
-                Context context = Context.newBuilder("python").allowAllAccess(true).build();
+                Context context = Context.newBuilder("python").allowAllAccess(true).build(); //NOPMD
+                //suppressing this because I close all the contexts (see closeContexts())
                 context.getBindings("python").putMember("appService", appService);
                 context.eval("python", content);
+                contexts.add(context);
             } catch (IOException e)
             {
                 System.err.println(e);
@@ -135,20 +140,26 @@ public class LoadSaveUI
                         .getMainAttributes()
                         .getValue("Texteditor-Plugin-Main-Class");
 
-                ClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()},
+                //Ignoring this PMD check because I close the class loader later in this function
+                URLClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()}, //NOPMD
                         Main.class.getClassLoader());
                 Class<?> cls = Class.forName(pluginClassName, true, classLoader);
 
                 IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
                 plugin.start(appService);
-            } catch (IOException e)
-            {
-                System.err.println(e.getMessage());
-            } catch (ClassNotFoundException | InstantiationException | InvocationTargetException |
+                classLoader.close();
+            } catch (IOException | ClassNotFoundException | InstantiationException | InvocationTargetException |
                      IllegalAccessException | NoSuchMethodException e)
             {
-                throw new RuntimeException(e);
+                System.err.println(e.getMessage());
             }
+        }
+    }
+
+    public void closeContexts() {
+        //Ignoring this PMD check because I am closing the contexts here.
+        for (Context context : contexts) { //NOPMD
+            context.close();
         }
     }
 }

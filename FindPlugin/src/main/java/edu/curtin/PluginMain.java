@@ -29,12 +29,6 @@ public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
         appService.registerFnKeyHandler(this);
     }
 
-    @Override
-    public void getString(String text)
-    {
-
-    }
-
     private void setSelection()
     {
         String searchTerm = appService.getInput("Text Search Plugin", "Enter search term:");

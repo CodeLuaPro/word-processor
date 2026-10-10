@@ -18,7 +18,8 @@ import java.util.jar.JarFile;
  */
 public class Main extends Application
 {
-    private final String DEFAULT_LOCALE = "en-AU";
+    private static final String DEFAULT_LOCALE = "en-AU";
+    private MainUI mainUI;
 
     public static void main(String[] args)
     {
@@ -41,12 +42,17 @@ public class Main extends Application
                     bundle = ResourceBundle.getBundle("bundle", locale);
                 }
             }
-            catch (Exception e) {
+            catch (IllegalArgumentException e) {
                 System.err.println(e.getMessage());
             }
         }
-        MainUI mainUI = new MainUI(stage, locale, bundle);
+        mainUI = new MainUI(stage, locale, bundle);
         mainUI.display();
 
+    }
+
+    @Override
+    public void stop() {
+        mainUI.cleanup();
     }
 }

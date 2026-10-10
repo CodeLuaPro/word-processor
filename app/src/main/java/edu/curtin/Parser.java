@@ -90,19 +90,4 @@ public class Parser
     {
         return t.getText();
     }
-
-    private static double toDouble(Token t)
-    {
-        return Double.parseDouble(t.getText());
-    }
-
-    private static int toInt(Token t)
-    {
-        return Integer.parseInt(t.getText());
-    }
-
-    private static boolean toBoolean(Token t)
-    {
-        return Boolean.parseBoolean(t.getText());
-    }
 }
