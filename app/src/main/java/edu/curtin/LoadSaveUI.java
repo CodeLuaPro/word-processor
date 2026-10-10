@@ -1,9 +1,6 @@
 package edu.curtin;
 
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -18,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import java.util.jar.JarFile;
 
@@ -50,7 +48,7 @@ public class LoadSaveUI
                     }
                 } catch (IOException e)
                 {
-                    System.err.println(e.getMessage());
+                    new Alert(Alert.AlertType.ERROR, bundle.getString("error_saving_text"), ButtonType.OK).showAndWait();
                 }
             }
         }
@@ -75,10 +73,10 @@ public class LoadSaveUI
                    appService.overwriteMainText(text);
                 } catch (FileNotFoundException e)
                 {
-                    System.err.println("File to load was not found");
+                    new Alert(Alert.AlertType.ERROR, bundle.getString("error_no_file_found"), ButtonType.OK).showAndWait();
                 } catch (IOException e)
                 {
-                    System.err.println("Error loading the file. Please try again");
+                    new Alert(Alert.AlertType.ERROR, bundle.getString("error_loading_file"), ButtonType.OK).showAndWait();
                 }
             }
         }
@@ -123,7 +121,7 @@ public class LoadSaveUI
                 contexts.add(context);
             } catch (IOException e)
             {
-                System.err.println(e);
+                new Alert(Alert.AlertType.ERROR, bundle.getString("error_loading_File"), ButtonType.OK).showAndWait();
             }
         }
     }
@@ -132,6 +130,7 @@ public class LoadSaveUI
     {
         fileChooser.setTitle(bundle.getString("choose_plugin_dialog_title"));
         File f = fileChooser.showOpenDialog(stage);
+
         if (f != null) {
             try
             {
@@ -143,15 +142,16 @@ public class LoadSaveUI
                 //Ignoring this PMD check because I close the class loader later in this function
                 URLClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()}, //NOPMD
                         Main.class.getClassLoader());
+
                 Class<?> cls = Class.forName(pluginClassName, true, classLoader);
 
                 IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
                 plugin.start(appService);
                 classLoader.close();
             } catch (IOException | ClassNotFoundException | InstantiationException | InvocationTargetException |
-                     IllegalAccessException | NoSuchMethodException e)
+                     IllegalAccessException | NoSuchMethodException | MissingResourceException e)
             {
-                System.err.println(e.getMessage());
+                new Alert(Alert.AlertType.ERROR, bundle.getString("error_loading_file"), ButtonType.OK).showAndWait();
             }
         }
     }

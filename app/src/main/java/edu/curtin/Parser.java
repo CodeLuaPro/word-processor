@@ -2,7 +2,10 @@ package edu.curtin;
 
 import edu.curtin.shortcuts.ShortcutsGrammarLexer;
 import edu.curtin.shortcuts.ShortcutsGrammarParser;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCombination;
+import javafx.stage.Stage;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
@@ -20,10 +23,12 @@ public class Parser
     private List<IShortcutHandler> shortcutList = new ArrayList<>();
     private IAppService appService;
     private ResourceBundle bundle;
+    private Stage stage;
 
-    public Parser(IAppService appService, ResourceBundle bundle) {
+    public Parser(IAppService appService, ResourceBundle bundle, Stage stage) {
         this.appService = appService;
         this.bundle = bundle;
+        this.stage = stage;
     }
 
     public void parse(String filename) {
@@ -32,7 +37,7 @@ public class Parser
         try {
             dslText = Files.readString(Path.of(filename));
         } catch (IOException e) {
-            System.err.println(bundle.getString("parser_error_file_open") + " " + filename);
+            new Alert(Alert.AlertType.ERROR, bundle.getString("error_reading_file"), ButtonType.OK).show();
         }
 
         ShortcutsGrammarLexer lexer = new ShortcutsGrammarLexer(CharStreams.fromString(dslText));
@@ -40,7 +45,7 @@ public class Parser
         ShortcutsGrammarParser.Shortcut_listContext shortcutsListContext = parser.shortcut_list();
 
         for (ShortcutsGrammarParser.ShortcutContext shortcutContext : shortcutsListContext.shortcut()) {
-            Shortcut shortcut;
+            Shortcut shortcut = null;
 
             //https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/input/KeyCombination.html
             String sequence = toString(shortcutContext.sequence);
@@ -55,22 +60,28 @@ public class Parser
 
             String positionText =  toString(shortcutContext.position).toLowerCase();
             if (!positionText.equals("at start of line") && !positionText.equals("at caret")) {
-                throw new IllegalArgumentException(bundle.getString("parser_error_incorrect_position"));
+                new Alert(Alert.AlertType.ERROR, bundle.getString("parser_error_incorrect_position"), ButtonType.OK).showAndWait();
             }
 
+            switch (operation) {
+                case "insert":
+                    shortcut = new InsertShortcut(appService, bundle);
+                    break;
+                case "delete":
+                    shortcut = new DeleteShortcut(appService, bundle);
+                    break;
+                default:
+                    new Alert(Alert.AlertType.ERROR, bundle.getString("parser_error_incorrect_operation"), ButtonType.OK).showAndWait();
+            }
 
-            shortcut = switch (operation)
-            {
-                case "insert" -> new InsertShortcut(appService, bundle);
-                case "delete" -> new DeleteShortcut(appService, bundle);
-                default -> throw new IllegalStateException(bundle.getString("parser_error_incorrect_operation"));
-            };
+            if (shortcut != null) {
+                shortcut.setText(text);
+                shortcut.setOperation(operation);
+                shortcut.setKeyCombination(keyCombination);
+                shortcut.setPositionText(positionText);
+                shortcutList.add((IShortcutHandler)shortcut);
+            }
 
-            shortcut.setText(text);
-            shortcut.setOperation(operation);
-            shortcut.setKeyCombination(keyCombination);
-            shortcut.setPositionText(positionText);
-            shortcutList.add((IShortcutHandler)shortcut);
 
         }
     }

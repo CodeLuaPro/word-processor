@@ -47,7 +47,7 @@ public class MainUI implements IAppService
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
-        Parser parser = new Parser(this, bundle);
+        Parser parser = new Parser(this, bundle, stage);
         parser.parse(DSL_FILE);
 
         shortcutHandlers = parser.getShortcutList();
@@ -86,9 +86,6 @@ public class MainUI implements IAppService
                 }
         });
 
-        textArea.setText("This is some\ndemonstration text\nTry pressing F1, ctrl+b, ctrl+shift+b or alt+b.");
-        textArea.selectRange(8, 16); // Select a range of text (and move the caret to the end)
-
         // Example global keypress handler.
         scene.setOnKeyPressed(keyEvent ->
         {
@@ -114,23 +111,6 @@ public class MainUI implements IAppService
                         shortcut.makeChanges();
                     }
                 }
-            }
-
-            if(key == KeyCode.F1)
-            {
-                new Alert(Alert.AlertType.INFORMATION, "You pressed F1.", ButtonType.OK).showAndWait();
-            }
-            else if(ctrl && shift && key == KeyCode.B)
-            {
-                new Alert(Alert.AlertType.INFORMATION, "Your pressed ctrl+shift+B.", ButtonType.OK).showAndWait();
-            }
-            else if(ctrl && key == KeyCode.B)
-            {
-                new Alert(Alert.AlertType.INFORMATION, "You pressed ctrl+B.", ButtonType.OK).showAndWait();
-            }
-            else if(alt && key == KeyCode.B)
-            {
-                new Alert(Alert.AlertType.INFORMATION, "You pressed alt+b.", ButtonType.OK).showAndWait();
             }
         });
 
