@@ -1,6 +1,7 @@
 package edu.curtin;
 
 import java.text.Normalizer;
+import java.util.ResourceBundle;
 
 public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
 {

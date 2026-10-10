@@ -13,14 +13,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
 public class Parser
 {
     private List<IShortcutHandler> shortcutList = new ArrayList<>();
     private IAppService appService;
+    private ResourceBundle bundle;
 
-    public Parser(IAppService appService) {
+    public Parser(IAppService appService, ResourceBundle bundle) {
         this.appService = appService;
+        this.bundle = bundle;
     }
 
     public void parse(String filename) {
@@ -29,7 +32,7 @@ public class Parser
         try {
             dslText = Files.readString(Path.of(filename));
         } catch (IOException e) {
-            System.err.println("Could not open file " + filename);
+            System.err.println(bundle.getString("parser_error_file_open") + " " + filename);
         }
 
         ShortcutsGrammarLexer lexer = new ShortcutsGrammarLexer(CharStreams.fromString(dslText));
@@ -52,15 +55,15 @@ public class Parser
 
             String positionText =  toString(shortcutContext.position).toLowerCase();
             if (!positionText.equals("at start of line") && !positionText.equals("at caret")) {
-                throw new IllegalArgumentException("Illegal position text: " + positionText);
+                throw new IllegalArgumentException(bundle.getString("parser_error_incorrect_position"));
             }
 
 
             shortcut = switch (operation)
             {
-                case "insert" -> new InsertShortcut(appService);
-                case "delete" -> new DeleteShortcut(appService);
-                default -> throw new IllegalStateException("Incorrect operation detected. Please check your keymap.txt file");
+                case "insert" -> new InsertShortcut(appService, bundle);
+                case "delete" -> new DeleteShortcut(appService, bundle);
+                default -> throw new IllegalStateException(bundle.getString("parser_error_incorrect_operation"));
             };
 
             shortcut.setText(text);

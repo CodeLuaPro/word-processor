@@ -9,6 +9,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Locale;
+import java.util.ResourceBundle;
 import java.util.jar.JarFile;
 
 
@@ -17,6 +18,8 @@ import java.util.jar.JarFile;
  */
 public class Main extends Application
 {
+    private final String DEFAULT_LOCALE = "en-AU";
+
     public static void main(String[] args)
     {
         Application.launch(args);
@@ -28,17 +31,21 @@ public class Main extends Application
     {
         Locale locale = Locale.getDefault();
         var localeString = getParameters().getNamed().get("locale");
+        ResourceBundle bundle = ResourceBundle.getBundle("bundle", Locale.forLanguageTag(DEFAULT_LOCALE));
         if (localeString != null)
         {
             try
             {
                 locale = Locale.forLanguageTag(localeString);
+                if (localeString.equalsIgnoreCase("ru-ru")) {
+                    bundle = ResourceBundle.getBundle("bundle", locale);
+                }
             }
             catch (Exception e) {
                 System.err.println(e.getMessage());
             }
         }
-        MainUI mainUI = new MainUI(stage, locale);
+        MainUI mainUI = new MainUI(stage, locale, bundle);
         mainUI.display();
 
     }

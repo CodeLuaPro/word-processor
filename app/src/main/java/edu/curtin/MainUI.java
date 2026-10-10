@@ -12,6 +12,7 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.ResourceBundle;
 
 public class MainUI implements IAppService
 {
@@ -33,36 +34,36 @@ public class MainUI implements IAppService
     private List<IFnKeyHandler> fnKeyHandlers = new ArrayList<>();
     private List<IButtonHandler> buttonHandlers = new ArrayList<>();
     private List<IShortcutHandler> shortcutHandlers = new ArrayList<>();
+    private ResourceBundle bundle;
 
-    public MainUI(Stage stage, Locale locale) {
+    public MainUI(Stage stage, Locale locale, ResourceBundle bundle) {
         this.stage = stage;
         this.locale = locale;
-        loadSaveUI = new LoadSaveUI(stage);
-
+        loadSaveUI = new LoadSaveUI(stage, bundle);
+        this.bundle = bundle;
     }
 
     public void display() {
-        stage.setTitle("Text Editor");
+        stage.setTitle(bundle.getString("program_title"));
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
-        parser = new Parser(this);
+        parser = new Parser(this, bundle);
         try {
             parser.parse(DSL_FILE);
         }
         catch (Exception e) {
-            System.err.println("There has been an error parsing keymap.txt. Please check the file grammar.");
+            System.err.println(bundle.getString("parser_error_grammar"));
         }
 
         shortcutHandlers = parser.getShortcutList();
 
         // Create toolbar
-        Button btn1 = new Button("Button1");
-        Button btn2 = new Button("Button2");
-        Button btn3 = new Button("Button3");
-        Button load_plugin_btn = new Button("Load plugin");
-        Button load_script_btn = new Button("Load script");
-        toolBar = new ToolBar(btn1, btn2, btn3, load_plugin_btn, load_script_btn);
+        Button save_btn = new Button(bundle.getString("save_btn"));
+        Button load_btn = new Button(bundle.getString("load_btn"));
+        Button load_plugin_btn = new Button(bundle.getString("load_plugin_btn"));
+        Button load_script_btn = new Button(bundle.getString("load_script_btn"));
+        toolBar = new ToolBar(save_btn, load_btn, load_plugin_btn, load_script_btn);
 
         // Subtle user experience tweaks
         toolBar.setFocusTraversable(false);
@@ -78,9 +79,8 @@ public class MainUI implements IAppService
         Scene scene = new Scene(mainBox);
 
         // Button event handlers.
-        btn1.setOnAction(event -> showDialog1());
-        btn2.setOnAction(event -> showDialog2());
-        btn3.setOnAction(event -> toolBar.getItems().add(new Button("ButtonN")));
+        save_btn.setOnAction(event -> loadSaveUI.saveText(this));
+        load_btn.setOnAction(event -> loadSaveUI.loadText(this));
         load_plugin_btn.setOnAction(event -> loadSaveUI.showChoosePlugin(this));
         load_script_btn.setOnAction(event -> loadSaveUI.showChooseScript(this));
 

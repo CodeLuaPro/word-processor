@@ -1,11 +1,13 @@
 package edu.curtin;
 
+import java.util.ResourceBundle;
+
 public class DeleteShortcut extends Shortcut implements IShortcutHandler
 {
 
-    public DeleteShortcut(IAppService appService)
+    public DeleteShortcut(IAppService appService, ResourceBundle bundle)
     {
-        super(appService);
+        super(appService, bundle);
     }
 
     @Override

@@ -2,6 +2,8 @@ package edu.curtin;
 
 import javafx.scene.input.KeyCombination;
 
+import java.util.ResourceBundle;
+
 public class Shortcut
 {
     protected KeyCombination keyCombination;
@@ -9,10 +11,12 @@ public class Shortcut
     protected String text;
     protected String operation;
     protected IAppService appService;
+    protected ResourceBundle bundle;
 
-
-    public Shortcut(IAppService appService) {
+    public Shortcut(IAppService appService, ResourceBundle bundle)
+    {
         this.appService = appService;
+        this.bundle = bundle;
     }
 
     public KeyCombination getKeyCombination()
@@ -59,7 +63,7 @@ public class Shortcut
          return switch (positionText) {
             case "at start of line" -> appService.getStartOfCurLine();
             case "at caret" -> appService.getCaretPosition();
-            default -> throw new IllegalStateException("Incorrect position detected. Please check your keymap.txt file");
+            default -> throw new IllegalStateException(bundle.getString("parser_error_incorrect_position"));
         };
     }
 }

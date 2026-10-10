@@ -1,11 +1,13 @@
 package edu.curtin;
 
+import java.util.ResourceBundle;
+
 public class InsertShortcut extends Shortcut implements IShortcutHandler
 {
 
-    public InsertShortcut(IAppService appService)
+    public InsertShortcut(IAppService appService, ResourceBundle bundle)
     {
-        super(appService);
+        super(appService, bundle);
     }
 
     @Override
