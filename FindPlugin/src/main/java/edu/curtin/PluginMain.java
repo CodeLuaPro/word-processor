@@ -37,10 +37,12 @@ public class PluginMain implements IPlugin, IButtonHandler, IFnKeyHandler
             return;
         }
         String fullText = appService.getFullText();
+        //  I chose nfkd because it decomposes words like café into cafe and the accent
+        // This allows searching with purely English letters.
         String fullNormalizedText = Normalizer.normalize(fullText, Normalizer.Form.NFKD).toLowerCase();
         String normalizedSearchTerm = Normalizer.normalize(searchTerm, Normalizer.Form.NFKD).toLowerCase();
         int caretPos = appService.getCaretPosition();
-        int startIndex = fullNormalizedText.indexOf(normalizedSearchTerm);
+        int startIndex = fullNormalizedText.indexOf(normalizedSearchTerm, caretPos);
         if (startIndex >= caretPos)
         {
             int endIndex = startIndex + searchTerm.length();

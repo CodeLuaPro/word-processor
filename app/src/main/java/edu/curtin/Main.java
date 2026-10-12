@@ -24,14 +24,17 @@ public class Main extends Application
     @Override
     public void start(Stage stage)
     {
+        // set locale to the user's default locale
         Locale locale = Locale.getDefault();
         var localeString = getParameters().getNamed().get("locale");
+        //default translations are in Australian English
         ResourceBundle bundle = ResourceBundle.getBundle("bundle", Locale.forLanguageTag(DEFAULT_LOCALE));
         if (localeString != null)
         {
             try
             {
                 locale = Locale.forLanguageTag(localeString);
+                // if the user uses the Russian locale, set the translation (this is the only supported translation)
                 if (localeString.equalsIgnoreCase("ru-ru")) {
                     bundle = ResourceBundle.getBundle("bundle", locale);
                 }

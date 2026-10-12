@@ -33,6 +33,7 @@ public class LoadSaveUI
     }
 
     // Obtained from the workshop 8 worksheet
+    // saves the main text from the editor.
     public void saveText(IAppService appService)
     {
         fileChooser.setTitle("Save Text");
@@ -55,6 +56,7 @@ public class LoadSaveUI
     }
 
     // Obtained from the workshop 8 worksheet
+    // loads the main text into the editor
     public void loadText(IAppService appService)
     {
         fileChooser.setTitle("Load Text");
@@ -105,6 +107,7 @@ public class LoadSaveUI
         return encodingDialog.showAndWait().orElse(null);
     }
 
+    // Prompts the user to choose a script to load
     public void showChooseScript(IAppService appService)
     {
         fileChooser.setTitle(bundle.getString("choose_script_dialog_title"));
@@ -114,8 +117,8 @@ public class LoadSaveUI
             try
             {
                 String content = Files.readString(Paths.get(f.toURI()));
-                Context context = Context.newBuilder("python").allowAllAccess(true).build(); //NOPMD
                 //suppressing this because I close all the contexts (see closeContexts())
+                Context context = Context.newBuilder("python").allowAllAccess(true).build(); //NOPMD
                 context.getBindings("python").putMember("appService", appService);
                 context.eval("python", content);
                 contexts.add(context);
@@ -126,12 +129,14 @@ public class LoadSaveUI
         }
     }
 
+    // Prompts the user to choose a plugin to load.
     public void showChoosePlugin(IAppService appService)
     {
         fileChooser.setTitle(bundle.getString("choose_plugin_dialog_title"));
         File f = fileChooser.showOpenDialog(stage);
 
         if (f != null) {
+            // opening with try-with-resources for automatic closing
             try (URLClassLoader classLoader = new URLClassLoader(new URL[]{f.toURI().toURL()},
                     Main.class.getClassLoader());)
             {
@@ -145,10 +150,14 @@ public class LoadSaveUI
 
                 IPlugin plugin = (IPlugin) cls.getConstructor().newInstance();
                 plugin.start(appService);
-            } catch (IOException | ClassNotFoundException | InstantiationException | InvocationTargetException |
-                     IllegalAccessException | NoSuchMethodException | MissingResourceException e)
+            } catch (IOException | InvocationTargetException |
+                     IllegalAccessException | MissingResourceException e)
             {
                 new Alert(Alert.AlertType.ERROR, bundle.getString("error_loading_file"), ButtonType.OK).showAndWait();
+            } catch (ClassNotFoundException e) {
+                new Alert(Alert.AlertType.ERROR, bundle.getString("error_class_not_found"), ButtonType.OK).showAndWait();
+            } catch (NoSuchMethodException | InstantiationException e) {
+                new Alert(Alert.AlertType.ERROR, bundle.getString("error_no_such_method"), ButtonType.OK).showAndWait();
             }
         }
     }

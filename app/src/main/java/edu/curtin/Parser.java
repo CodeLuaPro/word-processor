@@ -38,10 +38,12 @@ public class Parser
             new Alert(Alert.AlertType.ERROR, bundle.getString("error_reading_file"), ButtonType.OK).show();
         }
 
+        // load ANTLR lexer and parser
         ShortcutsGrammarLexer lexer = new ShortcutsGrammarLexer(CharStreams.fromString(dslText));
         ShortcutsGrammarParser parser = new ShortcutsGrammarParser(new CommonTokenStream(lexer));
         ShortcutsGrammarParser.Shortcut_listContext shortcutsListContext = parser.shortcut_list();
 
+        // iterate over all the shortcuts found by ANTLR
         for (ShortcutsGrammarParser.ShortcutContext shortcutContext : shortcutsListContext.shortcut()) {
             Shortcut shortcut = null;
 
@@ -50,17 +52,23 @@ public class Parser
             KeyCombination keyCombination = KeyCombination.valueOf(sequence);
             //end
 
+            // "insert" or "delete"
             String operation = toString(shortcutContext.operation);
 
-
+            // the text to insert or delete
             String text = unquote(shortcutContext.string);
 
-
+            // start of line or caret
             String positionText =  toString(shortcutContext.position).toLowerCase();
+            // technically, this exception would never happen, because ANTLR would simply not load the program
+            // if the grammar is incorrect.
             if (!positionText.equals("at start of line") && !positionText.equals("at caret")) {
                 new Alert(Alert.AlertType.ERROR, bundle.getString("parser_error_incorrect_position"), ButtonType.OK).showAndWait();
             }
 
+            // there are two different types of shortcuts: deletion and insertion.
+            // I could have broken it down further into shortcuts that insert at line
+            // and those that insert at caret, but that would add unnecessary complexity.
             switch (operation) {
                 case "insert":
                     shortcut = new InsertShortcut(appService, bundle);
@@ -68,10 +76,11 @@ public class Parser
                 case "delete":
                     shortcut = new DeleteShortcut(appService, bundle);
                     break;
-                default:
+                default: // same here, ANTLR would simply not let the program run in the first place
                     new Alert(Alert.AlertType.ERROR, bundle.getString("parser_error_incorrect_operation"), ButtonType.OK).showAndWait();
             }
 
+            // shortcut should never be null, but check just in case
             if (shortcut != null) {
                 shortcut.setText(text);
                 shortcut.setOperation(operation);
@@ -79,8 +88,6 @@ public class Parser
                 shortcut.setPositionText(positionText);
                 shortcutList.add((IShortcutHandler)shortcut);
             }
-
-
         }
     }
 

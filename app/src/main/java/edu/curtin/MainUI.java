@@ -47,9 +47,12 @@ public class MainUI implements IAppService
         stage.setMinWidth(800);
         stage.setMinHeight(600);
 
+        // The parser is responsible for using the ANTLR parser. This object organises
+        // the info obtained by ANTLR into custom objects.
         Parser parser = new Parser(this, bundle);
         parser.parse(DSL_FILE);
 
+        // get all the shortcuts that the parser loaded from keymaps.txt
         shortcutHandlers = parser.getShortcutList();
 
         // Create toolbar
@@ -89,20 +92,21 @@ public class MainUI implements IAppService
         // Example global keypress handler.
         scene.setOnKeyPressed(keyEvent ->
         {
-            // See the documentation for the KeyCode class to see all the available keys.
-
             KeyCode key = keyEvent.getCode();
             boolean ctrl = keyEvent.isControlDown();
             boolean shift = keyEvent.isShiftDown();
             boolean alt = keyEvent.isAltDown();
             int keyCodeInt = key.getCode();
 
+            // call all function key handlers and give them the key that was pressed
+            // it is the responsibility of the handler to decide if the key is relevant
             if (keyCodeInt >= 112 && keyCodeInt <= 123) { // all F keys
                 for (IFnKeyHandler fnKeyHandler : fnKeyHandlers) {
                     fnKeyHandler.fnKeyPressed(keyCodeInt);
                 }
             }
 
+            // call all shortcut handlers and decide if the combination matches their combination
             if (ctrl || shift || alt) {
                 for (IShortcutHandler shortcut : shortcutHandlers) {
                     // looked up the "match" method here
@@ -119,6 +123,7 @@ public class MainUI implements IAppService
         stage.show();
     }
 
+    // plugin creates a button and assigns itself as the event handler
     @Override
     public void createButton(String text, IButtonHandler buttonHandler)
     {
@@ -195,16 +200,13 @@ public class MainUI implements IAppService
         textArea.setText(text);
     }
 
+    // this method is used by plugins to get input from a text box.
     @Override
     public String getInput(String title, String headerText)
     {
-        // TextInputDialog is a subclass of Dialog that just presents a single text field.
-
         var dialog = new TextInputDialog();
         dialog.setTitle(title);
         dialog.setHeaderText(headerText);
-
-        // 'showAndWait()' opens the dialog and waits for the user to press the 'OK' or 'Cancel' button. It returns an Optional, which is a whole other discussion, but we can call 'orElse(null)' on that to get the actual string entered if the user pressed 'OK', or null if the user pressed 'Cancel'.
 
         return dialog.showAndWait().orElse(null);
     }

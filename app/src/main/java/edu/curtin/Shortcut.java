@@ -4,6 +4,7 @@ import javafx.scene.input.KeyCombination;
 
 import java.util.ResourceBundle;
 
+// Parent class of the usable shortcuts
 public class Shortcut
 {
     protected KeyCombination keyCombination;
