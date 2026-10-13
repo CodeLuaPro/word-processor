@@ -13,6 +13,7 @@ public class InsertShortcut extends Shortcut implements IShortcutHandler
     @Override
     public void makeChanges()
     {
+        int oldCaretPos = appService.getCaretPosition();
         int position = getRequiredPosition();
         String fullText = appService.getFullText();
         // inserting substring found here:
@@ -22,6 +23,6 @@ public class InsertShortcut extends Shortcut implements IShortcutHandler
         String result = sb.toString();
         // end
         appService.overwriteMainText(result);
-        appService.setCaretPosition(position);
+        appService.setCaretPosition(oldCaretPos + text.length());
     }
 }
