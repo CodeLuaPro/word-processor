@@ -27,11 +27,12 @@ public class DeleteShortcut extends Shortcut implements IShortcutHandler
             StringBuilder sb = new StringBuilder(fullText);
             sb.delete(requiredPos, requiredPos + textLength);
             appService.overwriteMainText(sb.toString());
-            if (oldCaretPos != requiredPos) {
-                appService.setCaretPosition(oldCaretPos - textLength);
+            if (oldCaretPos == requiredPos) {
+                appService.setCaretPosition(requiredPos);
+
             }
             else {
-                appService.setCaretPosition(requiredPos);
+                appService.setCaretPosition(oldCaretPos - textLength);
             }
 
         }

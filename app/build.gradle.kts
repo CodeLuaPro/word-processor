@@ -24,7 +24,6 @@ javafx {
 }
 
 dependencies {
-    implementation(libs.guava)
     antlr("org.antlr:antlr4:4.13.1")
     implementation("org.antlr:antlr4-runtime:4.13.1")
     implementation(project(":API"))
