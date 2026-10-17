@@ -8,6 +8,7 @@ class EmojiScript(ITextHandler):
         if ":-)" in text:
             newText = text.replace(":-)", "😊")
             appService.overwriteMainText(newText)
+# externally source code technically ends here, but does not include assignment-specific code
 
 emojiScript = EmojiScript()
 appService.registerTextHandler(emojiScript)

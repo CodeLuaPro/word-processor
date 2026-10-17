@@ -55,7 +55,7 @@ public class LoadSaveUI
         }
     }
 
-    // Obtained from the workshop 8 worksheet
+    // Function obtained from the workshop 8 worksheet
     // loads the main text into the editor
     public void loadText(IAppService appService)
     {
@@ -84,7 +84,7 @@ public class LoadSaveUI
         }
     }
 
-    //Obtained from the workshop 8 worksheet
+    //Function obtained from the workshop 8 worksheet
     private String getEncoding()
     {
         if(encodingDialog == null)

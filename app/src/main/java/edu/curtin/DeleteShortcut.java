@@ -26,6 +26,7 @@ public class DeleteShortcut extends Shortcut implements IShortcutHandler
             // https://softwareengineering.stackexchange.com/questions/378417/java-string-substring-and-stringbuilder-delete-methods
             StringBuilder sb = new StringBuilder(fullText);
             sb.delete(requiredPos, requiredPos + textLength);
+            //end
             appService.overwriteMainText(sb.toString());
             if (oldCaretPos == requiredPos) {
                 appService.setCaretPosition(requiredPos);
